@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I buchi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../core/scene.css">
+</head>
+<body>
+<header>
+  <strong>I buchi</strong>
+  <nav aria-label="Scene"><button type="button" onclick="location.href='../'">Tutte le scene</button></nav>
+</header>
+<main>
+  <section id="left">
+    <div id="talk"><p id="say" aria-live="polite"></p><p id="hint"></p></div>
+    <div id="wrap"><svg id="svg" viewBox="0 0 1280 720" role="img" aria-label="Le scene giocate, e per ognuna quanti punti mancavano"></svg></div>
+    <div id="foot"><code id="cmd"></code><button id="go" hidden>Avanti</button></div>
+  </section>
+  <aside><h2>Da dire all'esame</h2><div id="notes"></div></aside>
+</main>
+<!-- each content.js sets SCENE: here they are loaded one after another and kept -->
+<script>const ALL = [];</script>
+<script src="../words/content.js"></script><script>ALL.push(SCENE)</script>
+<script src="../core/stage.js"></script>
+<script src="gaps.js"></script>
+</body>
+</html>
