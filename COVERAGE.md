@@ -6,7 +6,7 @@ Scenes follow the order in which the course was studied. A scene is finished onl
 |---|---|---|---|---|
 | 1 | `words`, La tipografia | 020 (2-43), 022 (all) | 01-04 | built, to be played |
 | 2 | grammars | 020 (44-67), 025 grammatiche | 03-05, 09 | built, to be played |
-| 3 | finite automata | 030, 035 | 06-07 | |
+| 3 | `automata`, La ferrovia | 030 (1-34), 035 (all) | 06-07 | built, to be played |
 | 4 | properties of regular languages, pumping lemma | 040, 045 | 08-12 | |
 | 5 | Myhill-Nerode, minimal automaton | 065 | 12-14 | |
 | 6 | context-free languages, pushdown automata | 050, 060, 075 | 13-18 | |

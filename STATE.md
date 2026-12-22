@@ -10,9 +10,13 @@ Updated 2026-12-22.
 
 **Left to later scenes on purpose.** Ambiguity, normal forms, decision algorithms for context-free languages and the two past questions that need them (scene 6); automata for exercises 1, 2 and 5 and the closure properties seen in the same lesson (scenes 3 and 4). "a^n b^n is not regular" and "a^n b^n c^n is not context free" are stated, not proved: the pumping lemmas come in scenes 4 and 6.
 
-**Next.** Scene 3, finite automata. One chat per scene.
+**Done.** Scene 3, `automata`: 27 acts (15 + 12), 51 notes, 79 drawings and 7 grammars to write. It covers slides 1-34 of PDF 030, exercises 1-19 of PDF 035, the automata for exercises 1, 2 and 5 of the grammar PDF, the in-class questions, the recorded mistakes and the automata questions of the past papers. Tests pass; Chrome and Firefox play every act.
 
-**Limits to declare.** Regular grammars are compared exactly; the others only up to the length `k` of each exercise, and the scene says it.
+**Left to later scenes on purpose.** The proofs of the closure properties, reversal, from a grammar to an expression, decision algorithms and the pumping lemma (scene 4); the classes of R_L and R_M and the minimal automaton, 11/11/22 exercise 3 included (scene 5). Swapping final and non-final states is used here, on a deterministic automaton, but proved in scene 4. Moves on ε appear only in one past question.
+
+**Next.** Scene 4, properties of regular languages. One chat per scene.
+
+**Limits to declare.** Automata and regular grammars are compared exactly; the others only up to the length `k` of each exercise, and the scene says it.
 
 **Rules learnt here.**
 - In `officina` the key `e` writes ε, unless `e` is a letter of the alphabet (the maps).
@@ -20,5 +24,8 @@ Updated 2026-12-22.
 - Long formulas in notes do not wrap: split them into several `$...$`.
 - `core/house.js` holds the helpers shared by the scenes, `core/rules.js` the gestures on grammars. After touching `core/`, replay every scene.
 - In `grammatica` the keys are `>` for the arrow, `|`, `e` for ε; Enter on an empty row checks. `cx` and `ai` are the two boxes after a mistake: they must not cover the editor.
-- A grammar added to `model.js` must be played: a test fails otherwise.
+- A grammar or an automaton added to `model.js` must be played: a test fails otherwise.
+- `core/fsa.js` is the engine of automata (`Fsa.diff` gives the shortest string that tells two machines apart), `core/machine.js` the gestures (`disegna`, `guida`, `rami`, `sottoinsiemi`, `tavola`). In `disegna`, arrows are routed to avoid states and labels: check a new drawing in the pictures, crossings included.
+- The driver of `tools/scene_check.py` tries one wrong move per gesture. The helps after repeated mistakes need a run that errs on purpose.
+- Play one act in Firefox alone before starting several: if an update is pending, the first launch installs it, and the copies already running open processes without end until the Mac has none left.
 - This repository is public: before every push look for names, email addresses, local paths and text copied from the course material.

@@ -31,6 +31,7 @@ DRIVE = r"""(async () => {
   const inView = (id) => { const [x, y] = c($(id)), s = $('svg').getBoundingClientRect(); if (x < s.x || x > s.right || y < s.y || y > s.bottom) bad.push('out of view: ' + id + ' | ' + $('say').textContent.slice(0, 60));
     const n = $(id), b = n.getBoundingClientRect(), at = [.1, .3, .5, .7, .9], seen = at.some((i) => at.some((j) => n.contains(document.elementFromPoint(b.x + b.width * i, b.y + b.height * j))));
     if (!seen) bad.push('covered: ' + id + ' | ' + $('say').textContent.slice(0, 60)); };
+  for (const k of ['error', 'unhandledrejection']) window.addEventListener(k, (e) => { window.__err ||= e.reason?.stack || e.error?.stack || e.message; });   // an error in a gesture that nobody waits for would look like a scene that stands still
   while (!window.__done && !window.__err && idle < 120 && (!only || location.hash === only)) {
     await zz(130);
     const y = document.querySelector('.two .y'); if (y && y.parentNode.classList.contains('sure')) { y.click(); idle = 0; continue; }
@@ -65,6 +66,12 @@ DRIVE = r"""(async () => {
       const todo = w.again ? w.auto : w.bad; if ($('cp-0')) bad.push('the line is not empty');
       for (const [j, k] of todo.entries()) { const g = $('tr-' + k); inView('tr-' + k); if (j) press('tr-' + k); else { fire(g, 'pointerdown', c(g)); fire(g, 'pointermove', c($('cp-l'))); fire(g, 'pointerup', c($('cp-l'))); } await zz(15); }
       if (!$('cp-' + (todo.length - 1))) bad.push('pieces missing from the line: ' + todo); fire(n, 'click', c(n));
+    }
+    if (w.k === 'sketch') {   // an automaton drawn on a board: a wrong one first, then the board is cleaned and the right one is drawn. States are touched, arrows are dragged
+      const m = $('svg').getScreenCTM(), b = $('dg-b'), p = ([x, y]) => { const q = new DOMPoint(x, y).matrixTransform(m); return [q.x, q.y]; }, go = (u, v) => { fire(b, 'pointerdown', p(u)); if (v) fire(b, 'pointermove', p(v)); fire(b, 'pointerup', p(v || u)); }, tool = (k) => { const g = $('dg-t-' + k); inView('dg-t-' + k); fire(g, 'click', c(g)); };
+      if (w.again && !$('hint').textContent) bad.push('no reason after a wrong drawing: ' + $('say').textContent.slice(0, 60)); fire($('dg-x'), 'click', c($('dg-x')));
+      if (w.K.length || w.arrows.length) tool(document.querySelector('[id^="dg-t-"]').id.slice(5)); for (const q of w.K) go(q); await zz(20);
+      for (const [f, l, t] of w.arrows) { tool(l); f === t ? go(w.from[f]) : go(w.from[f], w.from[t]); } await zz(20); tool('F'); for (const q of w.F) go(w.from[q]); await zz(20); $('hint').textContent = ''; fire($('dg-ok'), 'click', c($('dg-ok')));
     }
     if (w.k === 'film') {   // the film is stopped at a wrong frame, then at the right one
       const m = $('svg').getScreenCTM(), p = ([x, y]) => { const q = new DOMPoint(x, y).matrixTransform(m); return [q.x, q.y]; }, stop = async (to) => { const g = $('mv'), b = $(w.btn); fire(g, 'pointerdown', c(g)); fire(g, 'pointermove', p(to)); await zz(60); fire(g, 'pointerup', p(to)); inView(w.btn); fire(b, 'click', c(b)); await zz(120); };
@@ -131,7 +138,7 @@ def chrome(url, *flags, budget):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         cmd = [CHROME, "--headless=new", f"--user-data-dir={tmp}", "--hide-scrollbars", "--window-size=1440,860",
                f"--virtual-time-budget={budget}", *flags, url]
-        return subprocess.run(cmd, capture_output=True, text=True, timeout=1500).stdout
+        return subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, timeout=1500).stdout   # the updater of Chrome outlives it and keeps its stderr: waiting for that pipe would block
 
 
 def firefox(url, limit=1500):

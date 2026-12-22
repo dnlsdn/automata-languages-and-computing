@@ -42,14 +42,25 @@ A grammar typed by the player is compared with the target, and the scene says ho
 
 A wrong grammar is answered with the shortest string that is missing, or with one that should not be there and its derivation in that very grammar.
 
+### Finite automata
+
+In the third scene the player drives a train along the states, then draws whole automata by hand: tap for a state, drag from one state to another for an arrow. Nondeterminism is played with every train at once, and the subset construction one box at a time.
+
+<p align="center">
+  <img src="docs/drawing.png" width="100%" alt="An automaton drawn by the player and the string that it wrongly rejects">
+  <br><sub>The target is "at least three b". This automaton resets the count on every a, and rejects <code>babb</code>.</sub>
+</p>
+
+Every drawing is compared exactly, on the product of the two machines: any correct automaton is accepted, whatever its shape or the names of its states. A wrong one is answered with the shortest string that tells it apart.
+
 ## The course
 
 | | Topic | Scene |
 |---|---|---|
 | 1 | Sets, languages, regular expressions | [La tipografia](https://dnlsdn.github.io/automata-languages-and-computing/scenes/words/), 20 acts |
 | 2 | Grammars and the Chomsky hierarchy | [Il cantiere](https://dnlsdn.github.io/automata-languages-and-computing/scenes/grammars/), 26 acts |
-| 3 | Finite automata | next |
-| 4 | Properties of regular languages, pumping lemma | |
+| 3 | Finite automata | [La ferrovia](https://dnlsdn.github.io/automata-languages-and-computing/scenes/automata/), 27 acts |
+| 4 | Properties of regular languages, pumping lemma | next |
 | 5 | Myhill-Nerode, minimal automaton | |
 | 6 | Context-free languages, pushdown automata | |
 | 7 | Transfinite cardinality | |
@@ -76,7 +87,7 @@ python3 tools/scene_check.py grammars play 3   # one act only
 
 | Path | What it is |
 |---|---|
-| `scenes/core/` | the engine, the language engine (`lang.js`), the grammar engine (`grammar.js`), the gestures on strings (`words.js`) and on productions (`rules.js`), the helpers shared by the scenes (`house.js`) |
+| `scenes/core/` | the engine, the language engine (`lang.js`), the grammar engine (`grammar.js`), the automata engine (`fsa.js`), the gestures on strings (`words.js`), on productions (`rules.js`) and on automata (`machine.js`), the helpers shared by the scenes (`house.js`) |
 | `scenes/<name>/` | one scene: what has to be said, facts and exercises, the drawing, the acts |
 | `scenes/gaps/` | the points missed in every scene, in one place |
 | `tests/` | the coverage and correctness tests |
