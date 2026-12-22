@@ -2,7 +2,7 @@
 
 Interactive scenes for a course on formal languages, automata, computability and complexity. One story per topic, played once with the hands: no reading, no cards. The text of the scenes is in Italian.
 
-Open `scenes/index.html` in a browser. No build step, no dependencies.
+Play them at https://dnlsdn.github.io/automata/scenes/, or open `scenes/index.html` in a browser. No build step, no dependencies.
 
 | Path | What it is |
 |---|---|
