@@ -1,10 +1,10 @@
 <p align="center">
-  <a href="https://dnlsdn.github.io/automata-theory/scenes/"><img src="docs/banner.png" alt="Automata theory. One story per topic, played with the hands."></a>
+  <a href="https://dnlsdn.github.io/automata-languages-and-computing/scenes/"><img src="docs/banner.png" alt="Automata, Languages and Computing. One story per topic, played with the hands."></a>
 </p>
 
 <p align="center">
   Interactive scenes on formal languages, automata, computability and complexity.<br>
-  <a href="https://dnlsdn.github.io/automata-theory/scenes/"><b>Play the scenes</b></a> &nbsp;·&nbsp; <a href="#the-course">The course</a> &nbsp;·&nbsp; <a href="#how-an-answer-is-judged">How an answer is judged</a>
+  <a href="https://dnlsdn.github.io/automata-languages-and-computing/scenes/"><b>Play the scenes</b></a> &nbsp;·&nbsp; <a href="#the-course">The course</a> &nbsp;·&nbsp; <a href="#how-an-answer-is-judged">How an answer is judged</a>
 </p>
 
 Each topic is a place and a story. You drag, cut, connect and write; the theory comes out of what you do, and the last act asks for all of it from memory. The scenes speak Italian.
@@ -41,7 +41,7 @@ Above, `a(ebd)*dec` looks plausible, but the path `adebdec` is on the map and th
 
 | | Topic | Scene |
 |---|---|---|
-| 1 | Sets, languages, regular expressions | [La tipografia](https://dnlsdn.github.io/automata-theory/scenes/words/), 20 acts |
+| 1 | Sets, languages, regular expressions | [La tipografia](https://dnlsdn.github.io/automata-languages-and-computing/scenes/words/), 20 acts |
 | 2 | Grammars and the Chomsky hierarchy | next |
 | 3 | Finite automata | |
 | 4 | Properties of regular languages, pumping lemma | |
