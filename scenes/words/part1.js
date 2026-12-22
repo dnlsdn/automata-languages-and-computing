@@ -136,9 +136,6 @@ async function stella() {
 }
 
 /* ========== 9 ========== */
-const lontani = () => { $('titolo').remove(); document.querySelectorAll('.sign').forEach((n) => n.setAttribute('transform', 'translate(640 170) scale(.8)')); };
-const pila_ = (to, c) => { const [x, y] = ROOMS[to.slice(2)], [a, b] = ROOMS[room]; return [x - a + (c % 2 ? 950 : 330), y - b + 400 + (c >> 1) * 105, 2.1]; };
-const ricorda = (part, act, last) => recall({ items: SCENE.RECALL[part - 1], part: String(part), last, places: Object.keys(ROOMS).map((k) => 'r-' + k), start: () => [1980 - ROOMS[room][0], -210 - ROOMS[room][1]], act, stack: pila_ });
 async function memoria1() {
   lontani(); await ricorda(1, async (r, pre) => {
     say(`${pre}<b>${r.label}</b>: rifallo a memoria.`); if (r.form) { await vicino(async () => { buio(); await compila(r.form); formOff(); kill('cop'); }); return; }

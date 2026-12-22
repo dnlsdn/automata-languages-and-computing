@@ -26,13 +26,29 @@ There is no list of accepted answers. An expression typed by the player becomes 
   <br><sub><code>a(ebd)*dec</code> looks plausible, but <code>adebdec</code> is a path on the map and the expression cannot generate it.</sub>
 </p>
 
+### Grammars
+
+In the second scene the player builds derivations, one production at a time, dead ends included, and writes whole grammars.
+
+<p align="center">
+  <img src="docs/derivation.png" width="100%" alt="The sentential form aaSbb, its derivation and its tree, with two productions to choose from">
+  <br><sub>Terminals are bricks, non-terminals are scaffolding: at the end none may be left.</sub>
+</p>
+
+A grammar typed by the player is compared with the target, and the scene says how far the comparison went:
+
+- regular grammars become automata, and the answer is exact;
+- all the others are compared on every string up to a stated length. Equivalence of context-free grammars is undecidable, so beyond that length nothing is claimed.
+
+A wrong grammar is answered with the shortest string that is missing, or with one that should not be there and its derivation in that very grammar.
+
 ## The course
 
 | | Topic | Scene |
 |---|---|---|
 | 1 | Sets, languages, regular expressions | [La tipografia](https://dnlsdn.github.io/automata-languages-and-computing/scenes/words/), 20 acts |
-| 2 | Grammars and the Chomsky hierarchy | next |
-| 3 | Finite automata | |
+| 2 | Grammars and the Chomsky hierarchy | [Il cantiere](https://dnlsdn.github.io/automata-languages-and-computing/scenes/grammars/), 26 acts |
+| 3 | Finite automata | next |
 | 4 | Properties of regular languages, pumping lemma | |
 | 5 | Myhill-Nerode, minimal automaton | |
 | 6 | Context-free languages, pushdown automata | |
@@ -52,6 +68,7 @@ Plain JavaScript and SVG: no build step, no dependencies. Clone the repository a
 node --test tests/*.test.js                    # coverage of the topic, and every answer against an independent definition
 python3 tools/scene_check.py words play        # plays the whole scene in Chrome, wrong moves first
 python3 tools/scene_check.py words firefox     # the same in Firefox, with real events in real time
+python3 tools/scene_check.py grammars play 3   # one act only
 ```
 
 <details>
@@ -59,7 +76,7 @@ python3 tools/scene_check.py words firefox     # the same in Firefox, with real 
 
 | Path | What it is |
 |---|---|
-| `scenes/core/` | the engine, the language engine (`lang.js`) and the gestures on strings (`words.js`) |
+| `scenes/core/` | the engine, the language engine (`lang.js`), the grammar engine (`grammar.js`), the gestures on strings (`words.js`) and on productions (`rules.js`), the helpers shared by the scenes (`house.js`) |
 | `scenes/<name>/` | one scene: what has to be said, facts and exercises, the drawing, the acts |
 | `scenes/gaps/` | the points missed in every scene, in one place |
 | `tests/` | the coverage and correctness tests |

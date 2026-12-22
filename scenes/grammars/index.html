@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il cantiere</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../core/scene.css">
+<style>.room:not(.here),#outside,.sign { visibility:hidden } .far .room,.far #outside,.far .sign { visibility:visible }</style>
+</head>
+<body>
+<header>
+  <strong>Il cantiere</strong>
+  <nav id="acts" aria-label="Atti"></nav>
+</header>
+<main>
+  <section id="left">
+    <div id="talk"><p id="say" aria-live="polite"></p><p id="hint"></p></div>
+    <div id="wrap"><svg id="svg" viewBox="0 0 1280 720" role="img" aria-label="Quattro stanze: cantiere, ufficio, torre, laboratorio"></svg></div>
+    <div id="foot"><code id="cmd"></code><button id="go" hidden>Avanti</button></div>
+  </section>
+  <aside><h2>Da dire all'esame</h2><div id="notes"></div></aside>
+</main>
+<script src="content.js"></script>
+<script src="model.js"></script>
+<script src="../core/stage.js"></script>
+<script src="../core/lang.js"></script>
+<script src="../core/grammar.js"></script>
+<script src="../core/kit.js"></script>
+<script src="../core/words.js"></script>
+<script src="../core/house.js"></script>
+<script src="../core/rules.js"></script>
+<script src="world.js"></script>
+<script src="part1.js"></script>
+<script src="part2.js"></script>
+</body>
+</html>

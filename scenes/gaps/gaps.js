@@ -1,6 +1,6 @@
 /* The gaps of every scene in one place: only what was missed, mixed across scenes, most dangerous first.
    It reads what each scene leaves in this browser (`recall` and `lampo` in core/stage.js) and writes only its own key, `gaps-ok`. */
-const TITLES = { words: ['La tipografia', 'i mattoni', 'le espressioni'] };
+const TITLES = { words: ['La tipografia', 'i mattoni', 'le espressioni'], grammars: ['Il cantiere', 'le regole', 'la gerarchia'] };
 /* ?auto plays on an invented past, and touches nothing */
 const DEMO = AUTO && { 'words-miss1': [plain(ALL[0].RECALL[0][0].label), plain(ALL[0].RECALL[0][9].label)], 'words-sure1': [plain(ALL[0].RECALL[0][9].label)], 'words-miss2': [plain(ALL[0].RECALL[1][8].label)], 'words-slips': [{ act: 'La stella', q: 'Se prendi zero volte, che cosa ottieni?', why: 'La stringa vuota: L alla 0 è {ε}.' }] };
 const read = (k) => (DEMO ? DEMO[k] ?? null : JSON.parse(localStorage.getItem(k) || 'null'));

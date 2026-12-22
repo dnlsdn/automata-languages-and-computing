@@ -72,7 +72,7 @@ DRIVE = r"""(async () => {
     }
     if (w.k === 'stir') { for (let i = 0; i < 400 && window.__want.n === last; i++) { window.dispatchEvent(new PointerEvent('pointermove', { clientX: 300 + (i % 2) * 60, clientY: 300 })); if (i % 40 === 0) await zz(20); } await zz(100); }
     if (w.k === 'type') {   // a refused text first, if there is one: it must say why and leave the field open
-      const write = async (t) => { for (const ch of t) window.dispatchEvent(new KeyboardEvent('keydown', { key: ch, cancelable: true })); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true })); await zz(80); };
+      const write = async (t) => { if (w.clear) window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', cancelable: true })); for (const ch of t) window.dispatchEvent(new KeyboardEvent('keydown', { key: ch === '\n' ? 'Enter' : ch, cancelable: true })); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true })); await zz(80); };
       if (w.bad) { $('hint').textContent = ''; await write(w.bad); for (let i = 0; i < 90 && !$('hint').textContent && window.__want.n === last; i++) { await zz(100); await fetch('/__tick'); } if (window.__want.n !== last || !$('hint').textContent) bad.push('text accepted: ' + w.bad); for (const _ of w.bad) window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', cancelable: true })); }
       await write(w.text);
     }
