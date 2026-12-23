@@ -58,12 +58,16 @@ const kill = (...ids) => ids.forEach((i) => { if (O[i]) { O[i].remove(); delete 
 function wipe() { layer.replaceChildren(); top_.replaceChildren(); for (const k in O) delete O[k]; $('cmd').textContent = ''; }
 
 /* animation frame, with a timer behind it: a hidden window must not freeze the story */
-const tick = (f) => { let done = false; const g = () => { if (!done) { done = true; f(performance.now()); } }; window.requestAnimationFrame(g); setTimeout(g, 60); };
+/* the clock of the scene stops while the player rereads an earlier page (paused), and what was due waits in `held` */
+let paused = null, lost = 0; const held = [];
+const clock = () => (paused ?? performance.now()) - lost;
+const later = (f) => { paused === null ? f() : held.push(f); };
+const tick = (f) => { let done = false; const g = () => { if (!done) { done = true; later(() => f(clock())); } }; window.requestAnimationFrame(g); setTimeout(g, 60); };
 const alive = (r) => r === run;
 const dead = () => new Promise(() => {});
 function put(g, x, y) { g.x = x; g.y = y; g.setAttribute('transform', `translate(${x} ${y})`); }
 function move(id, x, y, t = 700) {
-  const g = typeof id === 'string' ? O[id] : id, r = run, x0 = g.x, y0 = g.y, t0 = performance.now();
+  const g = typeof id === 'string' ? O[id] : id, r = run, x0 = g.x, y0 = g.y, t0 = clock();
   if (!ms(t)) { put(g, x, y); return Promise.resolve(); }
   return new Promise((ok) => {
     const f = (now) => {
@@ -75,40 +79,41 @@ function move(id, x, y, t = 700) {
     tick(f);
   });
 }
-const wait = (t) => { const r = run; return new Promise((ok) => setTimeout(() => alive(r) && ok(), ms(t))); };
-const say = (h) => { $('say').innerHTML = fx(h); $('hint').textContent = ''; $('hint').className = ''; log.push(h); };
+const wait = (t) => { const r = run; return new Promise((ok) => setTimeout(() => later(() => alive(r) && ok()), ms(t))); };
+const say = (h) => { $('say').innerHTML = fx(h); $('hint').textContent = ''; $('hint').className = ''; log.push(h); backOn(); };
 const hint = (h, bad) => { $('hint').innerHTML = fx(h); $('hint').className = bad ? 'bad' : ''; };
 const cmd = (s) => { $('cmd').textContent = '$ ' + s; };
 const calc = (s) => { $('cmd').textContent = s; };
+const noteHtml = (id) => { const N = SCENE.NOTES[id]; return `<h3>${fx(N.t)} <small>${[N.s && `slide ${N.s}`, N.x && `esercizio ${N.x}`].filter(Boolean).join(', ')}</small></h3>${N.e ? `<p class="ex">uscito agli esami: ${N.e}</p>` : ''}${N.p ? `<p class="ex">torna in: ${N.p}</p>` : ''}${fx(N.h)}`; };
 function note(...ids) {
   document.querySelectorAll('.n.new').forEach((n) => n.classList.remove('new'));
   for (const id of ids) {
     const N = SCENE.NOTES[id]; if (!N) throw Error('note ' + id);
     document.querySelector(`[data-n="${id}"]`)?.remove();
     const d = document.createElement('div'); d.className = 'n new'; d.dataset.n = id;
-    d.innerHTML = `<h3>${fx(N.t)} <small>${[N.s && `slide ${N.s}`, N.x && `esercizio ${N.x}`].filter(Boolean).join(', ')}</small></h3>${N.e ? `<p class="ex">uscito agli esami: ${N.e}</p>` : ''}${N.p ? `<p class="ex">torna in: ${N.p}</p>` : ''}${fx(N.h)}`;
+    d.innerHTML = noteHtml(id) + (past ? '<button class="rv" type="button">rivedi dove l\'hai visto</button>' : ''); d.classList.toggle('back', pageOf(id) >= 0);
     $('notes').appendChild(d);
   }
   if (!here.mute) { const o = store('open') || {}; for (const id of ids) o[id] ??= here.n; store('open', o); }
-  const f = document.querySelector(`[data-n="${ids[0]}"]`); $('notes').scrollTop = f.offsetTop - $('notes').offsetTop;
+  fresh.push(...ids); const f = document.querySelector(`[data-n="${ids[0]}"]`); $('notes').scrollTop = f.offsetTop - $('notes').offsetTop;
 }
 function go(label = 'Avanti') {
   const r = run, b = $('go'); b.textContent = label; b.hidden = false;
-  return new Promise((ok) => { const f = () => { b.hidden = true; b.onclick = null; if (alive(r)) { calc(''); ok(); } }; b.onclick = f; if (auto()) f(); });
+  return new Promise((ok) => { const f = () => { snap(true); b.hidden = true; b.onclick = null; if (alive(r)) { calc(''); ok(); } }; b.onclick = f; if (auto()) f(); });
 }
 
 /* ---- camera: the street stays put, the view moves. Each scene adds its views: [x, y, width] ---- */
 const VIEW = { all: [0, 0, 1280] };
 let cur = [0, 0, 1280];
 function cam(name, t = 900) {
-  const to = VIEW[name], from = cur, r = run, t0 = performance.now(), set = (v) => { cur = v; svg.setAttribute('viewBox', `${v[0]} ${v[1]} ${v[2]} ${v[2] * 9 / 16}`); };
+  const to = VIEW[name], from = cur, r = run, t0 = clock(), set = (v) => { cur = v; svg.setAttribute('viewBox', `${v[0]} ${v[1]} ${v[2]} ${v[2] * 9 / 16}`); };
   if (!ms(t)) { set(to); return Promise.resolve(); }
   return new Promise((ok) => { const f = (n) => { if (!alive(r)) return; const k = Math.min(1, (n - t0) / t), e = k * k * (3 - 2 * k); set(from.map((a, i) => a + (to[i] - a) * e)); k < 1 ? tick(f) : ok(); }; tick(f); });
 }
 
 /* ---- gestures ---- */
 const grabTo = (g, e) => { try { g.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } };
-const want = (o) => { window.__want = { ...o, n: (window.__want?.n || 0) + 1 }; };   // what the scene is waiting for, for the test driver
+const want = (o) => { snap(); window.__want = { ...o, n: (window.__want?.n || 0) + 1 }; };   // what the scene is waiting for, for the test driver
 const box = (n) => n.getBoundingClientRect();
 const pt = (e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
 function center(n) {
@@ -204,7 +209,7 @@ function hold(id, t = 1100) {
     if (auto()) return end();
     want({ k: 'hold', id });
     g.onpointerdown = (e) => {
-      e.preventDefault(); const t0 = performance.now(); let on = true;
+      e.preventDefault(); const t0 = clock(); let on = true;
       const up = () => { on = false; ring.setAttribute('stroke-dashoffset', len); window.removeEventListener('pointerup', up); };
       window.addEventListener('pointerup', up);
       const f = (n) => { if (!on || !alive(r)) return; const k = Math.min(1, (n - t0) / t); ring.setAttribute('stroke-dashoffset', len * (1 - k)); if (k < 1) tick(f); else { up(); end(); } };
@@ -343,7 +348,7 @@ function veglia(items, o = {}) {
   return new Promise((ok) => {
     const end = () => { L.forEach((q) => kill(q.gid)); if (window.__want) window.__want.over = true; log.push('veglia ' + o.on); if (alive(r)) ok(L); };
     if (auto()) { L.forEach((q) => { q.rang = o.auto.includes(q.id); }); return end(); }
-    const t0 = performance.now(), paint = (q) => { const x = O[q.gid]?.x ?? x0, g = obj(q.gid, x, q.y, (k) => o.draw(k, q, q.rang)); g.classList.add('tap'); g.onpointerdown = (e) => { e.preventDefault(); q.rang = !q.rang; paint(q); }; };
+    const t0 = clock(), paint = (q) => { const x = O[q.gid]?.x ?? x0, g = obj(q.gid, x, q.y, (k) => o.draw(k, q, q.rang)); g.classList.add('tap'); g.onpointerdown = (e) => { e.preventDefault(); q.rang = !q.rang; paint(q); }; };
     want({ k: 'watch', id: o.on, ring: o.auto.map((i) => 'gd-' + i) });
     const f = (now) => { if (!alive(r)) return; let left = false; for (const q of L) { const k = (now - t0 - q.a) / q.d; if (k >= 1) { kill(q.gid); continue; } left = true; if (k < 0) continue; if (!O[q.gid]) paint(q); put(O[q.gid], x0 + (x1 - x0) * k, q.y); } left ? tick(f) : end(); };
     tick(f);
@@ -529,7 +534,7 @@ const punti = (P) => new Promise((ok) => {
 const pointsOf = (r) => r.points || (r.notes.length > 1 ? r.notes.map((k) => SCENE.NOTES[k].t) : null);
 async function recall(o) {
   const side = document.querySelector('aside h2'), kept = {}, me = run, n = o.items.length, key = 'mem' + (o.part || ''), name = (r) => (/[_^]/.test(r.label) ? `$${r.label}$` : r.label);
-  here.mute = true; let miss = [], sure = [], gaps = {}, from = 0; const saved = store(key);
+  here.mute = true; backOn(); lampoOn(); let miss = [], sure = [], gaps = {}, from = 0; const saved = store(key);
   if (saved && saved.i < n && !AUTO) { say(`Ti eri fermato al <b>${saved.i + 1} di ${n}</b>.`); if (await twoButtons('Riprendi da lì', 'Da capo') === 'y') { from = saved.i; miss = saved.miss; sure = saved.sure || []; gaps = saved.gaps || {}; } if (me !== run) return dead(); }
   side.textContent = 'Nascosto: ora tocca a te'; $('notes').replaceChildren();
   async function one(r, i, pre) {
@@ -567,15 +572,69 @@ async function recall(o) {
   here.mute = false; if (o.last !== false) window.__done = true; else if (miss.length || slips.length || fl.length) await go('Alla prossima parte');
 }
 
-/* a flash recall when an act begins: something seen at least two acts before comes back, question first.
-   Finding it again after a while is what makes it stay. What was missed goes into the final report. */
-async function lampo(n, p) {
-  const flat = Array.isArray(SCENE.RECALL[0]) ? SCENE.RECALL[p] : SCENE.RECALL, open = store('open') || {}, had = store('lampi') || [], old = (r) => Math.max(...r.notes.map((k) => open[k] ?? 1e9));
-  const r = flat.filter((q) => !had.includes(plain(q.label)) && old(q) <= n - 2).sort((a, b) => old(a) - old(b))[0]; if (AUTO || !r) return;
-  const me = run, name = plain(r.label); store('lampi', [...had, name]); here.mute = true; $('notes').hidden = true;
-  big((g) => { R(g, -330, -120, 660, 220, '#1d2740', { stroke: '#f0c04a', 'stroke-width': 3, rx: 14 }); T(g, 0, -66, 'Richiamo lampo', 22, { class: 'mu' }); rich(g, 0, 0, r.label, 34, { class: 'se' }); T(g, 0, 58, 'una domanda su qualcosa di prima, poi si va avanti', 16, { class: 'mu' }); });
-  say(r.ask); hint('Dillo ad alta voce, senza guardare. Poi scopri.'); await go('Scopri'); $('notes').hidden = false; note(...r.notes); hint('Confronta con la colonna a destra.');
-  const a = await twoButtons('Ce l\'avevo', 'Mi mancava'); if (me !== run) return dead(); if (a !== 'y') store('lampomiss', [...(store('lampomiss') || []), { part: here.part, name, at: Date.now() }]); here.mute = false; wipe(); hint('');
+/* ---- pages already read. Every page is kept as a picture when the player leaves it, and can be opened again without touching the scene:
+   the drawing lives in a shadow root, so its ids never meet the live ones, and the clock of the scene stops.
+   A page is what was on the stage under one sentence: several gestures under the same sentence are one page, at the last of them. The final recall keeps none, or it would give the answers away. ---- */
+const pages = [], fresh = []; let past = null;   // pages[act] = [...]; fresh: notes written since the last page; past: the reading panel, built by play()
+let baseSeen = '';                                // the house is the same string for many pages: kept once
+const allPages = () => pages.slice(0, here.n + 1).flatMap((p) => p || []);
+const pageOf = (id) => allPages().findIndex((p) => p.notes.includes(id));
+function snap(done = false) {
+  if (AUTO || !past || here.mute) return;
+  const P = pages[here.n] ||= [], last = P.at(-1), text = $('say').innerHTML, same = last && !last.done && last.say === text, bad = $('hint').classList.contains('bad');
+  const draw = (g) => { const c = g.cloneNode(true); c.querySelectorAll('.zone,.halo').forEach((n) => n.remove()); return c.innerHTML.replaceAll(' xml:space="preserve"', ''); }, b = base.innerHTML.replaceAll(' xml:space="preserve"', ''); if (b !== baseSeen) baseSeen = b;
+  const page = { act: here.act, say: text, hint: bad ? (same ? last.hint : '') : $('hint').innerHTML, cmd: $('cmd').textContent, box: svg.getAttribute('viewBox'), cls: svg.getAttribute('class') || '', base: baseSeen, over: [draw(layer), draw(top_)], notes: [...(same ? last.notes : []), ...fresh.splice(0)], done };
+  if (same) P[P.length - 1] = page; else P.push(page);
+  page.notes.forEach((id) => document.querySelector(`[data-n="${id}"]`)?.classList.add('back')); backOn();
+}
+/* the pages behind the one on the stage now */
+function behind() { const L = allPages(), now_ = (p) => p && p.act === here.act && p.say === $('say').innerHTML && (!p.done || p.hint === $('hint').innerHTML); while (now_(L.at(-1))) L.pop(); return L; }
+const backOn = () => { if (!past) return; const off = here.mute || !behind().length; $('back').disabled = off; $('back').title = here.mute ? 'A memoria non si torna indietro' : off ? 'Le pagine si contano da quando hai aperto la scena: per quelle di prima, tocca un atto in alto' : 'Rileggi la pagina di prima. La scena ti aspetta qui'; };
+const stopTime = () => { if (paused === null) paused = performance.now(); };
+function goTime() { if (paused === null) return; lost += performance.now() - paused; paused = null; document.activeElement?.blur?.(); held.splice(0).forEach((f) => f()); }
+function buildPast() {
+  $('foot').insertAdjacentHTML('afterbegin', '<button id="back" class="quiet" type="button" disabled>Indietro</button>');
+  $('left').insertAdjacentHTML('beforeend', `<section id="past" aria-label="Pagina già letta" hidden><div class="talk"><p class="chip"></p><p class="say"></p><p class="hint"></p></div><div class="frame"></div><div class="foot"><button class="quiet prev" type="button">Indietro</button><code></code><button class="quiet next" type="button">Avanti</button><button class="pill live" type="button">Torna dove eri</button></div></section>`);
+  const box = $('past'), q = (c) => box.querySelector(c), root = q('.frame').attachShadow({ mode: 'open' }), stage_ = document.createElement('div'); let L = [], at = 0;
+  document.querySelectorAll('link[rel=stylesheet][href*="core/"],style').forEach((n) => root.append(n.cloneNode(true)));
+  root.append(Object.assign(document.createElement('style'), { textContent: ':host,div{display:block;height:100%} *{animation:none!important;cursor:default!important}' }), stage_);
+  const show = (i) => {
+    at = i; const p = L[i], mine = L.filter((x) => x.act === p.act); q('.chip').textContent = `Stai rileggendo: ${p.act}, pagina ${mine.indexOf(p) + 1} di ${mine.length}`; q('.say').innerHTML = p.say; q('.hint').innerHTML = p.hint; q('code').textContent = p.cmd;
+    stage_.innerHTML = `<svg id="svg" class="${p.cls}" viewBox="${p.box}"><g>${p.base}</g><g>${p.over[0]}</g><g>${p.over[1]}</g></svg>`; q('.prev').disabled = !i;
+  };
+  past = {
+    open(i) { L = behind(); if (i === undefined) i = L.length - 1; if (!L[i]) { L = allPages(); if (!L[i]) return; } stopTime(); box.hidden = false; show(i); q('.live').focus({ preventScroll: true }); },
+    close() { if (box.hidden) return; box.hidden = true; stage_.replaceChildren(); goTime(); },
+    prev() { if (at) show(at - 1); }, next() { at + 1 < L.length ? show(at + 1) : past.close(); }, get on() { return !box.hidden; },
+  };
+  $('back').onclick = () => past.open(); q('.prev').onclick = past.prev; q('.next').onclick = past.next; q('.live').onclick = past.close;
+  $('notes').addEventListener('click', (e) => { const n = e.target.closest('.rv')?.closest('.n'); if (n) { const i = pageOf(n.dataset.n); if (i >= 0) { past.close(); past.open(i); } } });
+  /* while time is stopped the keyboard and the mouse belong to the panel. Otherwise the arrows turn the pages only where the scene waits for "Avanti", never while the player writes or draws */
+  window.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (paused !== null) { e.stopImmediatePropagation(); if (past.on) { if (e.key === 'ArrowLeft') past.prev(); else if (e.key === 'ArrowRight') past.next(); else if (e.key === 'Escape') past.close(); } else if (e.key === 'Escape') $('flash')?.querySelector('.close').click(); return; }
+    if ($('go').hidden || e.repeat) return;
+    if (e.key === 'ArrowLeft' && !$('back').disabled) past.open(); else if (e.key === 'ArrowRight' || (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON')) { e.preventDefault(); e.stopImmediatePropagation(); $('go').click(); }
+  }, true);
+  window.addEventListener('pointermove', (e) => { if (paused !== null) e.stopImmediatePropagation(); }, true);
+}
+
+/* flash recall: something seen at least two acts before, question first. Finding it again after a while is what makes it stay, but it never comes on its own:
+   it would break the thread of who is reasoning on something else. A button under the notes says how many are ready; the scene waits, and starts again from the same point.
+   What was missed goes into the final report. */
+let part_ = 0;
+function lampi() {
+  if (here.mute || AUTO) return []; const flat = Array.isArray(SCENE.RECALL[0]) ? SCENE.RECALL[part_] : SCENE.RECALL, open = store('open') || {}, had = store('lampi') || [], old = (r) => Math.max(...r.notes.map((k) => open[k] ?? 1e9));
+  return flat.filter((q) => !had.includes(plain(q.label)) && old(q) <= here.n - 2).sort((a, b) => old(a) - old(b));
+}
+function lampoOn() { const b = $('lampo'), n = lampi().length; if (!b) return; b.hidden = !n; b.textContent = `Ripasso lampo: ${n === 1 ? 'una domanda pronta' : `${n} domande pronte`}`; }
+function lampo() {
+  const r = lampi()[0]; $('flash')?.remove(); if (!r) { goTime(); lampoOn(); return; } past.close(); stopTime();
+  const d = document.createElement('section'); d.id = 'flash'; d.setAttribute('aria-label', 'Ripasso lampo'); document.querySelector('main').append(d);
+  const page = (h, ...bs) => { d.innerHTML = `<div class="box"><p class="chip">Ripasso lampo</p><p class="say">${/[_^]/.test(r.label) ? asHtml(r.label) : r.label}</p><p class="hint">${fx(r.ask)}</p>${h}<div class="row"></div></div>`; for (const [t, c, f] of bs) { const b = document.createElement('button'); b.type = 'button'; b.className = c; b.textContent = t; b.onclick = f; d.querySelector('.row').append(b); } d.querySelector('.pill,.y')?.focus({ preventScroll: true }); };
+  const close = () => { d.remove(); goTime(); lampoOn(); };
+  const judged = (good) => { store('lampi', [...(store('lampi') || []), plain(r.label)]); if (!good) store('lampomiss', [...(store('lampomiss') || []), { part: here.part, name: plain(r.label), at: Date.now() }]); const n = lampi().length; if (!n) return close(); page(`<p class="hint">${good ? 'Bene.' : 'Segnata: la ritrovi nel riassunto finale e nei buchi.'}</p>`, ['Torna alla scena', 'pill close', close], [n === 1 ? 'Ancora una' : `Un'altra, ne restano ${n}`, 'quiet', lampo]); };
+  page('<p class="hint">Dillo ad alta voce. Poi scopri.</p>', ['Scopri', 'pill', () => page(`<div class="notes">${r.notes.map((k) => `<div class="n new">${noteHtml(k)}</div>`).join('')}</div>`, ['Ce l\'avevo', 'y', () => judged(true)], ['Mi mancava', 'x', () => judged(false)], ['Torna alla scena', 'quiet close', close])], ['Torna alla scena', 'quiet close', close]);
 }
 
 /* ---- acts: play([['title', fn, 'optional part'], ...]) builds the menu and starts from the one in the URL ---- */
@@ -591,13 +650,14 @@ function play(ACTS) {
     }
   }
   async function start(i) {
-    const me = ++run; here.act = ACTS[i][0]; here.part = ACTS[i][2] || ''; here.n = i; here.mute = false; $('notes').hidden = false; svg.onclick = null; store('slips', (store('slips') || []).filter((x) => x.act !== here.act || x.part !== here.part)); betOff(); wipe(); $('go').hidden = true; document.querySelectorAll('.two').forEach((n) => n.remove()); document.querySelector('aside h2').textContent = 'Da dire all\'esame'; street(i); history.replaceState(null, '', location.pathname + location.search + '#' + (i + 1)); menu(i);
-    const part = titles.indexOf(ACTS[i][2]), last = ACTS[i + 1]?.[2] !== ACTS[i][2] || i + 1 === ACTS.length;
+    const me = ++run; past.close(); $('flash')?.remove(); goTime(); here.act = ACTS[i][0]; here.part = ACTS[i][2] || ''; here.n = i; here.mute = false; $('notes').hidden = false; svg.onclick = null; store('slips', (store('slips') || []).filter((x) => x.act !== here.act || x.part !== here.part)); betOff(); wipe(); $('go').hidden = true; document.querySelectorAll('.two').forEach((n) => n.remove()); document.querySelector('aside h2').textContent = 'Da dire all\'esame'; street(i); history.replaceState(null, '', location.pathname + location.search + '#' + (i + 1)); menu(i);
+    const part = titles.indexOf(ACTS[i][2]);
     if (i === firstOf(ACTS[i][2])) { const R_ = Array.isArray(SCENE.RECALL[0]) ? SCENE.RECALL[part] : SCENE.RECALL; store('lampi', (store('lampi') || []).filter((k) => !R_.some((r) => plain(r.label) === k))); store('lampomiss', (store('lampomiss') || []).filter((x) => x.part !== here.part)); }
-    if (!last) await lampo(i, part); if (me !== run) return;
+    pages[i] = []; fresh.length = 0; part_ = Math.max(0, part); backOn(); lampoOn();
     try { await ACTS[i][1](); } catch (e) { window.__err = (window.__err || '') + ` act ${i + 1}: ${e.stack}`; console.error(e); return; }
     if (me !== run) return; seen.add(i); localStorage.setItem(`${SCENE.name}-done`, JSON.stringify([...seen]));
     if (i + 1 < ACTS.length) start(i + 1); else menu(i);
   }
+  buildPast(); document.querySelector('aside').insertAdjacentHTML('beforeend', '<button id="lampo" class="quiet" type="button" hidden></button>'); $('lampo').onclick = lampo;
   start(Math.max(0, Math.min(ACTS.length - 1, (+location.hash.slice(1) || 1) - 1)));
 }

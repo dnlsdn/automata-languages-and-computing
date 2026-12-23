@@ -3,6 +3,7 @@
 
   tools/scene_check.py pki play            play every act with real gestures, wrong moves included
   tools/scene_check.py pki play 3          play only act 3, for a quick check while writing it
+  tools/scene_check.py pki play 4-9        play acts 4 to 9: a long scene in pieces, two or three at the same time
   tools/scene_check.py pki firefox [3]     the same in Firefox, in real time (about 7 minutes for a long scene)
   tools/scene_check.py pki shots 6 9,10,11 screenshots of act 6 after 9, 10 and 11 gestures, in one sheet
   tools/scene_check.py pki shots 6 30 400  the same with a longer wait, for steps that really generate RSA keys
@@ -25,18 +26,31 @@ s.forEach((k, i) => { const f = document.createElement('iframe'); f.src = `/scen
 </script>"""
 
 DRIVE = r"""(async () => {
-  const zz = (t) => new Promise((r) => setTimeout(r, t)), $ = (i) => document.getElementById(i), bad = []; let last = 0, idle = 0; const only = new URLSearchParams(location.search).has('only') && location.hash;
+  const zz = (t) => new Promise((r) => setTimeout(r, t)), $ = (i) => document.getElementById(i), bad = []; let last = 0, idle = 0; const till = +new URLSearchParams(location.search).get('till');   // the last act to play, when it is not the whole scene
   const c = (n) => { const b = n.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; };
   const fire = (n, t, [x, y]) => n.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 7, clientX: x, clientY: y }));
   const inView = (id) => { const [x, y] = c($(id)), s = $('svg').getBoundingClientRect(); if (x < s.x || x > s.right || y < s.y || y > s.bottom) bad.push('out of view: ' + id + ' | ' + $('say').textContent.slice(0, 60));
     const n = $(id), b = n.getBoundingClientRect(), at = [.1, .3, .5, .7, .9], seen = at.some((i) => at.some((j) => n.contains(document.elementFromPoint(b.x + b.width * i, b.y + b.height * j))));
     if (!seen) bad.push('covered: ' + id + ' | ' + $('say').textContent.slice(0, 60)); };
+  /* the pages already read, all of them, back to the first and forward again: every one has a drawing and a sentence, and the live scene does not move. The whole walk is done now and then, one step back every time. Then the flash recall, asked for by the player: one missed, one known */
+  let walks = 0, flashes = 0; const live = () => $('svg').innerHTML + $('svg').getAttribute('viewBox') + $('say').innerHTML + $('hint').innerHTML;
+  async function reread() {
+    if (!$('back')) return;   // the page of the gaps has no acts and no way back
+    const b = $('back'), P = $('past'), before = live(), q = (k) => P.querySelector(k); if (!$('lampo').hidden && flashes < 2) {
+      $('lampo').click(); const f = () => $('flash'), hit = (k) => f().querySelector(k).click(); if (!f()) bad.push('no flash recall'); else { if (f().querySelector('.n')) bad.push('the flash recall shows the answer before the question'); hit('.pill'); if (!f().querySelector('.n')) bad.push('no answer in the flash recall'); hit(flashes++ ? '.y' : '.x'); if (f()) hit('.close'); if (f()) bad.push('the flash recall does not close'); }
+    }
+    if (b.disabled || getComputedStyle(b).display === 'none') { if (live() !== before) bad.push('the scene moved during a flash recall'); return; }
+    const here_ = $('say').innerHTML, all = walks++ % 12 === 0; b.click(); if (P.hidden) { bad.push('the way back does not open'); return; }
+    for (let i = 0; i < 400; i++) { const g = q('.frame').shadowRoot.querySelector('svg'); if (!q('.say').textContent || !g || g.querySelectorAll('*').length < 5 || !g.getBoundingClientRect().height) bad.push('empty page: ' + q('.chip').textContent); if (g.querySelector('.zone,.halo')) bad.push('a page still asks for a gesture: ' + q('.chip').textContent); if (!i && q('.say').innerHTML === here_ && q('.hint').innerHTML === $('hint').innerHTML) bad.push('one step back shows the same page: ' + here_.slice(0, 60)); if (!all || q('.prev').disabled) break; q('.prev').click(); }
+    for (let i = 0; i < 400 && all && !P.hidden; i++) q('.next').click(); if (!P.hidden) q('.live').click(); if (!P.hidden) bad.push('the way back does not close'); if (live() !== before) bad.push('the scene moved while rereading: ' + here_.slice(0, 60));
+  }
   for (const k of ['error', 'unhandledrejection']) window.addEventListener(k, (e) => { window.__err ||= e.reason?.stack || e.error?.stack || e.message; });   // an error in a gesture that nobody waits for would look like a scene that stands still
-  while (!window.__done && !window.__err && idle < 120 && (!only || location.hash === only)) {
+  while (!window.__done && !window.__err && idle < 120 && (!till || +location.hash.slice(1) <= till)) {
     await zz(130);
     const y = document.querySelector('.two .y'); if (y && y.parentNode.classList.contains('sure')) { y.click(); idle = 0; continue; }
     if (y && y.parentNode.classList.contains('pts')) { if (window.__x) y.parentNode.querySelectorAll('.pt:not(.on)').forEach((b) => b.click()); window.__x = true; y.click(); idle = 0; continue; }   // answers judged point by point: the first one is missed on purpose
-    if (y) { const first = !window.__x && $('say').textContent && document.querySelector('.two .x'); if ($('big') && !window.__l) { window.__l = true; document.querySelector('.two .x').click(); } else if ($('big')) y.click(); else { window.__x = true; (first || y).click(); } idle = 0; continue; }   // the first one is missed on purpose: it must come back in the second round
+    if (y) { const first = !window.__x && $('say').textContent && document.querySelector('.two .x'); window.__x = true; (first || y).click(); idle = 0; continue; }   // the first one is missed on purpose: it must come back in the second round
+    if (!$('go').hidden || (window.__want && window.__want.n !== last)) await reread();
     if (!$('go').hidden) { $('go').click(); idle = 0; continue; }
     const w = window.__want; if (!w || w.n === last) { idle++; await fetch('/__tick'); continue; }
     last = w.n; idle = 0; const n = $(w.id); inView(w.id);
@@ -93,7 +107,7 @@ DRIVE = r"""(async () => {
       for (const x of [w.x1, w.x0, ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((k) => w.x0 + (w.x1 - w.x0) * k / 12)]) { if (window.__want.n !== last) break; fire(n, 'pointerdown', c(n)); fire(n, 'pointermove', p(x)); await zz(150); fire(n, 'pointerup', p(x)); await zz(100); }
     }
   }
-  document.title = 'RESULT' + JSON.stringify({ done: !!window.__done, act: location.hash, gestures: last, lines: window.__log.length, problems: bad, error: window.__err && String(window.__err), say: $('say').textContent, report: window.__report });
+  document.title = 'RESULT' + JSON.stringify({ done: !!window.__done, act: location.hash, gestures: last, walks, flashes, lines: window.__log.length, problems: bad, error: window.__err && String(window.__err), say: $('say').textContent, report: window.__report });
   fetch('/__done?' + encodeURIComponent(document.title.slice(6)));
 })();"""
 
@@ -141,6 +155,18 @@ def chrome(url, *flags, budget):
         return subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, timeout=1500).stdout   # the updater of Chrome outlives it and keeps its stderr: waiting for that pipe would block
 
 
+def chrome_play(url, limit=600):
+    """The result comes from the page itself: Chrome is closed as soon as it is there, without waiting for its output, which a leftover process can keep open for ever."""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        p = subprocess.Popen([CHROME, "--headless=new", f"--user-data-dir={tmp}", "--window-size=1440,860", "--virtual-time-budget=1500000", f"--screenshot={tmp}/end.png", url],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        end = time.monotonic() + limit
+        while not Handler.done.wait(.5) and p.poll() is None and time.monotonic() < end:
+            pass
+        p.terminate()
+        p.wait()
+
+
 def firefox(url, limit=1500):
     """In real time, with real pointer events: slower than a virtual clock, but it is the other engine."""
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
@@ -163,18 +189,19 @@ def main():
     base = f"http://127.0.0.1:{server.server_port}"
     if mode in ("play", "firefox"):
         one = sys.argv[3] if len(sys.argv) > 3 else None
-        url = f"{base}/scenes/{name}/__drive.html{'?only' if one else ''}#{one or 1}"
+        first, _, till = (one or "1").partition("-")
+        url = f"{base}/scenes/{name}/__drive.html{f'?till={till or first}' if one else ''}#{first}"
         if mode == "firefox":
             firefox(url)
         else:
-            chrome(url, "--dump-dom", budget=1500000)
+            chrome_play(url)
         if not Handler.result:
             sys.exit("no result: the page crashed or ran out of time")
         result = json.loads(Handler.result)
         report = (result.pop("report", None) or "").split("\n")
         print(json.dumps(result, ensure_ascii=False, indent=1))
         print(f"report: {len(report)} lines, {' | '.join(report[:3])}")
-        sys.exit(0 if (result["done"] or one) and not result["problems"] and not result.get("error") else 1)
+        sys.exit(0 if (result["done"] or one and result["act"] != f"#{till or first}") and not result["problems"] and not result.get("error") else 1)
     act, steps = sys.argv[3:5]
     ticks = int(sys.argv[5]) if len(sys.argv) > 5 else 40   # real waiting time, for steps that generate RSA keys
     cols = 3 if steps.count(",") > 3 else 2

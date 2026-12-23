@@ -1,6 +1,6 @@
 # State
 
-Updated 2026-12-22.
+Updated 2026-12-23.
 
 **Done.** Scene 1, `words`: 20 acts (9 + 11), 45 notes, 48 expressions to write or build. It covers slides 2-43 of PDF 020, all of PDF 022, and the regular-expression questions of the past papers. Tests pass; Chrome plays every act; Firefox plays the whole scene.
 
@@ -14,11 +14,17 @@ Updated 2026-12-22.
 
 **Left to later scenes on purpose.** The proofs of the closure properties, reversal, from a grammar to an expression, decision algorithms and the pumping lemma (scene 4); the classes of R_L and R_M and the minimal automaton, 11/11/22 exercise 3 included (scene 5). Swapping final and non-final states is used here, on a deterministic automaton, but proved in scene 4. Moves on ε appear only in one past question.
 
+**Done on 2026-12-23, asked by the player.** In every scene: a button to reread the pages already seen, and a link from each note to the page where it was born; the flash recall no longer starts on its own; larger hints and notes; a link back to the list of scenes. Tests pass; Chrome and Firefox play every act, walking back through the pages.
+
 **Next.** Scene 4, properties of regular languages. One chat per scene.
 
 **Limits to declare.** Automata and regular grammars are compared exactly; the others only up to the length `k` of each exercise, and the scene says it.
 
 **Rules learnt here.**
+- Nothing may interrupt the player's reasoning with another topic. The flash recall waits behind a button under the notes, and gives back the scene exactly where it was. This replaces the automatic one described in the recipe.
+- Rereading needs nothing from a scene: `snap()` keeps a picture of the stage at every gesture and at every "Avanti", one page per sentence of `say`. So two different steps need two different sentences, or only the last one can be reread. There are no pages in the final recall.
+- While the player rereads, the clock of the scene stops: animations use `clock()`, `tick()` and `wait()`, never `performance.now()`.
+- Play a scene in pieces, two or three at the same time: `scene_check.py automata play 8-15`. The driver also walks back through the pages and opens the flash recall.
 - In `officina` the key `e` writes ε, unless `e` is a letter of the alphabet (the maps).
 - `via(/./)` wipes the stage; inside a recall keep `cop`, the dark background.
 - Long formulas in notes do not wrap: split them into several `$...$`.

@@ -50,7 +50,7 @@ const nastro = (id, x, y, w, i, s = .95, o = {}) => obj(id, x, y, (g) => { const
 /* the train runs along the arrows that leave the states S with the letter c, all of them at the same time */
 async function salto(M_, S, c, t = 620) {
   const L = S.flatMap((q) => (M_.A.d[q]?.[c] || []).map((p) => M_.arcs[q + '>' + p])).filter((e) => e?.pts), r = run; if (!ms(t) || !L.length) return wait(t / 2);
-  L.forEach((e, i) => obj('tr-' + i, ...e.pts[0], (g) => { el('circle', { r: 12, fill: '#f0c04a', stroke: '#0f1424', 'stroke-width': 3 }, g); T(g, 0, 5, c, 15, { class: 'm ink', 'font-weight': 700 }); g.setAttribute('pointer-events', 'none'); }, top_)); const t0 = performance.now();
+  L.forEach((e, i) => obj('tr-' + i, ...e.pts[0], (g) => { el('circle', { r: 12, fill: '#f0c04a', stroke: '#0f1424', 'stroke-width': 3 }, g); T(g, 0, 5, c, 15, { class: 'm ink', 'font-weight': 700 }); g.setAttribute('pointer-events', 'none'); }, top_)); const t0 = clock();
   await new Promise((ok) => { const f = (n) => { if (!alive(r)) return; const k = Math.min(1, (n - t0) / t); L.forEach((e, i) => O['tr-' + i] && put(O['tr-' + i], ...e.pts[Math.round(k * (e.pts.length - 1))])); k < 1 ? tick(f) : ok(); }; tick(f); }); kill(...L.map((_, i) => 'tr-' + i));
 }
 const tinta = (A, S) => (S.length > 1 || !Fsa.det(A) ? '#c792ea' : '#f0c04a');

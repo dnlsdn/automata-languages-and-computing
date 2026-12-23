@@ -9,6 +9,8 @@
 
 Each topic is a place and a story. You drag, cut, connect and write; the theory comes out of what you do, and the last act asks for all of it from memory. The scenes speak Italian.
 
+Every page can be read again without losing the place: "Indietro" turns the pages back while the scene waits, and each note leads to the page where it was born.
+
 <p align="center">
   <img src="docs/cut-a-string.png" width="100%" alt="Scissors between the letters of abb: a is in the first language, bb is in the second">
   <br><sub>Is <code>abb</code> in the concatenation of the two languages? Find a cut that works.</sub>
@@ -80,6 +82,7 @@ node --test tests/*.test.js                    # coverage of the topic, and ever
 python3 tools/scene_check.py words play        # plays the whole scene in Chrome, wrong moves first
 python3 tools/scene_check.py words firefox     # the same in Firefox, with real events in real time
 python3 tools/scene_check.py grammars play 3   # one act only
+python3 tools/scene_check.py automata play 8-15   # a few acts, so that a scene can be checked in pieces
 ```
 
 <details>
