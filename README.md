@@ -55,6 +55,17 @@ In the third scene the player drives a train along the states, then draws whole 
 
 Every drawing is compared exactly, on the product of the two machines: any correct automaton is accepted, whatever its shape or the names of its states. A wrong one is answered with the shortest string that tells it apart.
 
+### The pumping lemma
+
+In the fourth scene the player sews automata together, solves systems of equations whose unknowns are expressions, and plays the pumping lemma as a game: the adversary picks n and the cut, the player picks the string and the number of copies.
+
+<p align="center">
+  <img src="docs/pumping.png" width="100%" alt="A string of the language cut in three pieces, and the copies of the middle piece">
+  <br><sub>The string is written with <code>n</code> in it. The scene tries it for several values of n, against every cut the adversary is allowed.</sub>
+</p>
+
+A string that does not win is answered with the cut that saves the adversary. A system of equations is solved one move at a time, substitution or elimination, and the final expression is compared exactly like the others.
+
 ## The course
 
 | | Topic | Scene |
@@ -62,8 +73,8 @@ Every drawing is compared exactly, on the product of the two machines: any corre
 | 1 | Sets, languages, regular expressions | [La tipografia](https://dnlsdn.github.io/automata-languages-and-computing/scenes/words/), 20 acts |
 | 2 | Grammars and the Chomsky hierarchy | [Il cantiere](https://dnlsdn.github.io/automata-languages-and-computing/scenes/grammars/), 26 acts |
 | 3 | Finite automata | [La ferrovia](https://dnlsdn.github.io/automata-languages-and-computing/scenes/automata/), 27 acts |
-| 4 | Properties of regular languages, pumping lemma | next |
-| 5 | Myhill-Nerode, minimal automaton | |
+| 4 | Properties of regular languages, pumping lemma | [La sartoria](https://dnlsdn.github.io/automata-languages-and-computing/scenes/properties/), 33 acts |
+| 5 | Myhill-Nerode, minimal automaton | next |
 | 6 | Context-free languages, pushdown automata | |
 | 7 | Transfinite cardinality | |
 | 8 | Turing machines | |
@@ -90,7 +101,7 @@ python3 tools/scene_check.py automata play 8-15   # a few acts, so that a scene 
 
 | Path | What it is |
 |---|---|
-| `scenes/core/` | the engine, the language engine (`lang.js`), the grammar engine (`grammar.js`), the automata engine (`fsa.js`), the gestures on strings (`words.js`), on productions (`rules.js`) and on automata (`machine.js`), the helpers shared by the scenes (`house.js`) |
+| `scenes/core/` | the engine, the language engine (`lang.js`), the grammar engine (`grammar.js`), the automata engine (`fsa.js`), the gestures on strings (`words.js`), on productions (`rules.js`) and on automata (`machine.js`), the constructions on regular languages (`regular.js`), the pumping lemma (`pumping.js`) and their gestures (`forge.js`), the helpers shared by the scenes (`house.js`) |
 | `scenes/<name>/` | one scene: what has to be said, facts and exercises, the drawing, the acts |
 | `scenes/gaps/` | the points missed in every scene, in one place |
 | `tests/` | the coverage and correctness tests |

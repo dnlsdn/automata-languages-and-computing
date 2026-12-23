@@ -16,7 +16,13 @@ Updated 2026-12-23.
 
 **Done on 2026-12-23, asked by the player.** In every scene: a button to reread the pages already seen, and a link from each note to the page where it was born; the flash recall no longer starts on its own; larger hints and notes; a link back to the list of scenes. Tests pass; Chrome and Firefox play every act, walking back through the pages.
 
-**Next.** Scene 4, properties of regular languages. One chat per scene.
+**Done.** Scene 4, `properties`: 33 acts (17 + 16), 41 notes, 16 automata to complete, 27 expressions, 16 systems of equations, 17 games of the pumping lemma. Part 1 is closure (union, complement, intersection in two ways, concatenation, star, difference, reversal) and the road from a grammar to an expression; part 2 is the pumping lemma (statement, checks, smallest constant, proof, games) and the decidable questions. It covers slides 1-35 of PDF 040, all of PDF 045 with exercises 1A-7A and 1B-13B, the in-class questions, the recorded mistakes, the past papers on these topics and what scenes 1-3 had left to it. Tests pass; Chrome and Firefox play every act, and scenes 1-3 were played again because `core/machine.js` was touched.
+
+**Left to later scenes on purpose.** Slides 36-38 of PDF 040, every Myhill-Nerode question and exercise 3 of 11/11/22 (scene 5); normal forms, the pumping lemma for context-free languages and their closures (scene 6); cardinality (scene 7); undecidable questions, only announced here in one sentence (scene 9).
+
+**Solutions in the sources that do not hold, handled in the scene.** Exercise 8B: the odd case fails for the string `a` alone, so z must be longer. The reversal of 02/02/09 forgets that the new initial state is final when ε is in L. In the same paper the star of a^p, p prime, is ε + aaa*, not aa*. The second grammar of 30/10/15 4.2 generates the empty language.
+
+**Next.** Scene 5, Myhill-Nerode and the minimal automaton. One chat per scene.
 
 **Limits to declare.** Automata and regular grammars are compared exactly; the others only up to the length `k` of each exercise, and the scene says it.
 
@@ -34,4 +40,9 @@ Updated 2026-12-23.
 - `core/fsa.js` is the engine of automata (`Fsa.diff` gives the shortest string that tells two machines apart), `core/machine.js` the gestures (`disegna`, `guida`, `rami`, `sottoinsiemi`, `tavola`). In `disegna`, arrows are routed to avoid states and labels: check a new drawing in the pictures, crossings included.
 - The driver of `tools/scene_check.py` tries one wrong move per gesture. The helps after repeated mistakes need a run that errs on purpose.
 - Play one act in Firefox alone before starting several: if an update is pending, the first launch installs it, and the copies already running open processes without end until the Mac has none left.
+- `core/regular.js` builds automata from automata (union, product, mirror, systems of equations), `core/pumping.js` judges cuts and constants, `core/forge.js` holds their gestures: `sistema` (equations), `tretagli` (cut a string in three), `copie` (the copies of v), `partita` (the whole game: z written with n, every cut, one i).
+- In a game z is checked for several values of n and for every cut: a z that works for one n only is refused, with the cut that saves the adversary.
+- An automaton given with final states already on the board can need some of them removed: the driver does it too.
+- SVG text collapses two spaces into one: separate with commas. Two objects with the same id replace each other in silence: do not name a drawing like a card.
+- Overlapping, hidden and cut texts are found better by a program that reads the boxes of every text after each gesture than by looking at pictures; the pictures are still needed for the arrows.
 - This repository is public: before every push look for names, email addresses, local paths and text copied from the course material.
